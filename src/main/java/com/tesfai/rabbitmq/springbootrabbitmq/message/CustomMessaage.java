@@ -1,7 +1,5 @@
 package com.tesfai.rabbitmq.springbootrabbitmq.message;
 
-import java.time.LocalDate;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,7 +13,7 @@ public class CustomMessaage {
 
 	private String messageId;
 	private String message;
-	private LocalDate dateSent;
+	private String dateSent;
 
 	public String getMessageId() {
 		return messageId;
@@ -25,11 +23,11 @@ public class CustomMessaage {
 		this.messageId = messageId;
 	}
 
-	public LocalDate getDateSent() {
+	public String getDateSent() {
 		return dateSent;
 	}
 
-	public void setDateSent(LocalDate dateSent) {
+	public void setDateSent(String dateSent) {
 		this.dateSent = dateSent;
 	}
 
@@ -40,4 +38,5 @@ public class CustomMessaage {
 	public void setMessage(String message) {
 		this.message = message;
 	}
+
 }
