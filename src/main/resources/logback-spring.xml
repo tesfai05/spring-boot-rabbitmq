@@ -1,0 +1,85 @@
+<!--<configuration>-->
+
+<!--    <property name="LOG_PATTERN"-->
+<!--              value="%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger - %msg%n"/>-->
+
+<!--    &lt;!&ndash; Log directory &ndash;&gt;-->
+<!--    <property name="LOG_PATH" value="logs"/>-->
+<!--    <property name="LOG_FILE" value="${LOG_PATH}/application.log"/>-->
+
+<!--    &lt;!&ndash; Console Appender &ndash;&gt;-->
+<!--    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">-->
+<!--        <encoder>-->
+<!--            <pattern>${LOG_PATTERN}</pattern>-->
+<!--        </encoder>-->
+<!--    </appender>-->
+
+<!--    &lt;!&ndash; File Appender &ndash;&gt;-->
+<!--    <appender name="FILE" class="ch.qos.logback.core.FileAppender">-->
+<!--        <file>${LOG_FILE}</file>-->
+<!--        <append>true</append>-->
+<!--        <encoder>-->
+<!--            <pattern>${LOG_PATTERN}</pattern>-->
+<!--        </encoder>-->
+<!--    </appender>-->
+
+<!--    <root level="INFO">-->
+<!--        <appender-ref ref="CONSOLE"/>-->
+<!--        <appender-ref ref="FILE"/>-->
+<!--    </root>-->
+
+<!--</configuration>-->
+
+<configuration debug="true">
+    <property name="LOG_PATH" value="logs"/>
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger - %msg%n"/>
+    <property name="SPLUNK_URL" value="http://localhost:8088/services/collector"/>
+    <property name="SPLUNK_TOKEN" value="df643bda-c43f-40ca-813b-9799ce105e36"/>
+
+    <!-- Console logs -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Local JSON file logs (optional) -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/application.json</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archive/application-%d{yyyy-MM-dd}.json</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
+    </appender>
+
+    <!-- Send logs to Splunk HEC -->
+<!--    <appender name="SPLUNK_HTTP" class="net.logstash.logback.appender.HttpAppender">-->
+<!--        <url>${SPLUNK_URL}</url>-->
+<!--        <headers>-->
+<!--            <header>-->
+<!--                <name>Authorization</name>-->
+<!--                <value>Splunk ${SPLUNK_TOKEN}</value>-->
+<!--            </header>-->
+<!--        </headers>-->
+<!--        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>-->
+<!--    </appender>-->
+
+
+    <appender name="SPLUNK_HTTP" class="com.splunk.logging.HttpEventCollectorLogbackAppender">
+        <url>${SPLUNK_URL}</url>
+        <token>${SPLUNK_TOKEN}</token>
+        <source>spring-boot-app</source>
+        <sourcetype>_json</sourcetype>
+        <index>main</index>
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <pattern>${LOG_PATTERN}</pattern>
+        </layout>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/> <!-- optional -->
+        <appender-ref ref="SPLUNK_HTTP"/>
+    </root>
+</configuration>
